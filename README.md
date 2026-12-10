@@ -60,3 +60,26 @@ git push -u origin main
 
 Commit as you go — one commit per finished piece. You'll talk about this project
 in interviews, so the commits and the code need to be yours.
+
+## Budget Tracker API
+
+### Run it
+
+```powershell
+cd backend
+.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload
+Docs: http://localhost:8000/docs
+
+Endpoints
+GET /health — returns {"status": "ok"}
+POST /transactions — create a transaction, returns 201
+GET /transactions — list transactions, optional ?year= and ?month= filters
+GET /transactions/{transaction_id} — one transaction, 200 or 404
+PUT /transactions/{transaction_id} — update a transaction, 200 or 404
+DELETE /transactions/{transaction_id} — delete a transaction, 204 or 404
+Notes
+PostgreSQL database budget_tracker, tables categories and transactions.
+Only category so far: Groceries (id 1).
+Transaction id 1 doesn't exist — it was burned by an early failed insert. The test transaction is id 2.
+```
