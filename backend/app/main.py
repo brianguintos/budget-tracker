@@ -37,6 +37,32 @@ def list_transactions(year: int | None = None, month: int | None = None, db: Ses
         query = query.filter(extract("month", models.Transaction.date) == month)
     return query.order_by(models.Transaction.date).all()
 
+@app.put("/transactions/{transaction_id}", response_model=schemas.TransactionOut)
+def update_transaction(transaction_id: int, payload: schemas.TransactionCreate, db: Session = Depends(get_db)):
+    transaction = db.query(models.Transaction).filter(models.Transaction.id == transaction_id).first()
+    if transaction is None:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    transaction.amount = payload.amount
+    transaction.date = payload.date
+    transaction.note = payload.note
+    transaction.category_id = payload.category_id
+
+    db.commit()
+    db.refresh(transaction)
+    return transaction
+
+@app.delete("/transactions/{transaction_id}", status_code=204)
+def delete_transaction(transaction_id: int, db: Session = Depends(get_db)):
+    transaction = db.query(models.Transaction).filter(models.Transaction.id == transaction_id).first()
+    if transaction is None:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    db.delete(transaction)
+    db.commit()
+    return None
+
+
 # TODO(Session 2): transactions router
 #   POST   /transactions
 #   GET    /transactions?year=2026&month=10
